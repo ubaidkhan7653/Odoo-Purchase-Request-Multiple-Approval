@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="purchase_approval_tree_view" model="ir.ui.view">
+        <field name="name">purchase.approval.tree.view</field>
+        <field name="model">purchase.approval</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="document_type"/>
+                <field name="name_Approval"/>
+                <field name="company_name"/>
+                <field name="department"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="purchase_approval_form_view" model="ir.ui.view">
+        <field name="name">purchase.approval.form.view</field>
+        <field name="model">purchase.approval</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+
+                            <field name="document_type"/>
+                            <field name="name_Approval"/>
+                        </group>
+
+                        <group>
+                            <field name="company_name"/>
+                            <field name="department" create="false" delete="false"/>
+                        </group>
+
+                    </group>
+                    <notebook>
+                        <page string="Approval Lines">
+                            <field name="approval_line_ids" mode="tree">
+                                <tree editable="bottom">
+                                    <field name="user_id"/>
+                                    <field name="is_approved" column_invisible="True"/>
+                                    <field name="rights_order"/>
+                                    <!--                                    <field name="limit" invisible="1"/>-->
+
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_purchase_approval" model="ir.actions.act_window">
+        <field name="name">Purchase Approval</field>
+        <field name="res_model">purchase.approval</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem
+            id="menu_purchase_approval"
+            name="Purchase Approval"
+            action="action_purchase_approval"
+            parent="purchase_request.parent_menu_purchase_request"
+            sequence="15"
+    />
+</odoo>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Purchase order Inherit Form View to Modify it -->
+        <record id="view_purchase_request_form_inherit" model="ir.ui.view">
+            <field name="name">view.purchase.request.form.inherit</field>
+            <field name="model">purchase.request</field>
+            <field name="inherit_id" ref="purchase_request.view_purchase_request_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <!--<button name="too_approve" type="object" class="oe_highlight" string="Approval" attrs="{'invisible': [('state', 'not in', ['draft', 'sent'])]}"/>-->
+                    <button name="too_approve"
+                            type="object"
+                            string="Submit for Approval"
+                            class="btn btn-danger"
+                            icon="fa-paper-plane"
+                            invisible="state != 'draft'"/>
+                    <!--                    <button name="first_approve" string="Approve" type="object" class="oe_highlight"-->
+                    <!--                            invisible="state != 'wait_approval' or not first_approval"/>-->
+                    <button name="button_approve" type="object" string="Approve Request"
+                            invisible="state != 'partial_approve' or not is_approved"
+                            class="oe_highlight"
+                            data-hotkey="z"/>
+                    <!--                    <button name="button_confirm" type="object" string="Confirm Order" id="draft_confirm"-->
+                    <!--                            class="oe_highlight"-->
+                    <!--                            invisible="state in ('draft','wait_approval', 'partial_approve', 'purchase', 'cancel')"/>-->
+                    <button string="Approve PR" name="action_approval" type="object" icon="fa-thumbs-up"
+                            invisible="state in ('rejected','draft', 'purchase','partial_approve','approved' ,'sent', 'cancel') or not is_approved"
+                            class="btn btn-success"/>
+
+                    <button
+                            name="button_rejected"
+                            invisible="state in ('draft', 'purchase','approved' ,'sent', 'cancel') or not is_approved"
+                            string="Reject"
+                            type="object"
+                    />
+
+                    <button string="Revert Reject" name="action_reject_approval" type="object"
+                            invisible="[('has_reject_approval', '=', False)]" class="oe_highlight"/>
+                </xpath>
+
+                <xpath expr="//field[@name='requested_by']" position="after">
+                    <field name="pending_approver" invisible="1"/>
+                    <field name="select_Approvals" required="1" force_save="1"/>
+                </xpath>
+                <xpath expr="//field[@name='group_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+
+                <xpath expr="//field[@name='requested_by']" position="attributes">
+                    <attribute name="readonly">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='group_id']" position="after">
+                    <field name="first_approval" readonly="0" invisible="1"/>
+                    <field name="second_approval" readonly="0" invisible="1"/>
+                    <field name="is_approved" readonly="0" invisible="1"/>
+                    <field name="has_approval" invisible="1"/>
+                    <!--                    <field name="purchase_approval" invisible="1"/>-->
+                    <field name="has_reject_approval" invisible="1"/>
+                </xpath>
+                <xpath expr="//notebook//field[@name='line_ids']//field[@name='estimated_cost']"
+                       position="after">
+                    <field name="currency_id" column_invisible="1"/>
+                </xpath>
+                <xpath expr="//notebook[last()]" position="inside">
+                    <page string="Approver History">
+                        <field name="purchase_history_ids" mode="tree">
+                            <tree editable="bottom">
+                                <field name="rights_order"/>
+                                <field name="user_id"/>
+                                <field name="is_approved" column_invisible="True"/>
+                                <field name="status"/>
+                                <field name="date_done"/>
+                            </tree>
+                        </field>
+                        <group>
+                            <field name="reject_reason" label="Reject Reason" readonly="1"/>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+
+    <record id="ap_res_config_settings_view_form_purchase" model="ir.ui.view">
+        <field name="name">ap.res.config.settings.view.form.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='auto_receipt_reminder']" position="after">
+                <div class="col-12 col-lg-6 o_setting_box">
+                    <div class="o_setting_left_pane">
+                        <field name="sequence_approval"/>
+                    </div>
+                    <div class="o_setting_right_pane">
+                        <label for="sequence_approval"/>
+                        <div class="text-muted">
+                            User Sequence Wise Approval
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
